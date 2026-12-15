@@ -1,6 +1,6 @@
 # CiteLens HAI — Explainable Mini RAG
 
-> **Live Demo:** [Live URL] · **Source Code:** [Gauravchaudhary76/citelens-hai](https://github.com/Gauravchaudhary76/citelens-hai) · **Author Resume:** [Your Resume Link]
+> **Live Demo:** [citelens-hai.vercel.app](https://citelens-hai.vercel.app) · **Source Code:** [Gauravchaudhary76/citelens-hai](https://github.com/Gauravchaudhary76/citelens-hai) · **Author Resume:** [Your Resume Link]
 
 **CiteLens HAI** is a production-minded **Mini Retrieval-Augmented Generation (RAG)** workbench built around an **"AI-Assist, Human-Verified"** Human-Augmented AI (HAI) workflow. Instead of acting as an opaque black-box chatbot, CiteLens exposes every retrieval stage—token-aware chunking, Maximal Marginal Relevance (MMR) diversity selection, Cohere cross-encoder rerank rank-shift deltas, confidence-gated refusal, interactive inline `[n]` citations, and Human-in-the-Loop (HITL) source exclusion toggles.
 
