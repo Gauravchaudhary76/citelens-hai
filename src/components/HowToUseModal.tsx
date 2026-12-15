@@ -16,36 +16,36 @@ interface HowToUseModalProps {
 
 const STEPS = [
   {
-    num: "01",
-    title: "Load or Ingest Knowledge",
+    num: "1",
+    title: "Load or Upload a Document",
     icon: BookOpenCheck,
     description:
-      'Click "Load Sample Playbook" in the top bar for 1-click indexing of the 6-section HAI Operations Playbook, or paste text / upload .txt, .md, or .pdf files on the left panel.',
-    note: "PDFs are extracted cleanly in your browser; chunks use deterministic SHA-256 IDs so re-ingesting never creates duplicates.",
+      'Click "Load Sample Playbook" in the header for one-click indexing, or paste text / upload .txt, .md, or .pdf files on the left panel.',
+    note: "PDFs are parsed directly in your browser. Deterministic SHA-256 chunk IDs prevent duplicate vectors if you re-upload the same file.",
   },
   {
-    num: "02",
-    title: "Ask a Question (or Click Q1–Q3)",
+    num: "2",
+    title: "Ask a Question",
     icon: Search,
     description:
-      "Type any policy, SLA, or compliance question—or click Q1 (Factual), Q2 (Multi-Chunk Synthesis), or Q3 (Refusal Gate) to see the pipeline execute.",
-    note: "Queries embed via Cohere embed-v5.0-fast (1024-dim), retrieve Top-20 from Pinecone, diversify via MMR (λ=0.7, k=10), and rerank top 5.",
+      "Type your own question or try one of the three preset prompts (Factual, Multi-Chunk Synthesis, or Refusal Gate).",
+    note: "The backend embeds your query, fetches top 20 vectors from Pinecone, runs MMR (λ=0.7, k=10), and reranks the top 5 with Cohere.",
   },
   {
-    num: "03",
-    title: "Inspect Citations & Rank-Shift Telemetry",
+    num: "3",
+    title: "Check Citations & Pipeline Trace",
     icon: GitBranch,
     description:
-      "Click any inline [1] or [2] badge in the answer to smoothly scroll to and highlight the verified source snippet. Switch to the Pipeline Trace tab to inspect Vector → MMR → Rerank score shifts.",
-    note: "If top rerank relevance falls below 0.25, CiteLens skips LLM generation and enters Graceful Refusal Mode.",
+      "Click any [1] or [2] citation pill in the answer to scroll to that exact passage. Open Pipeline Trace to compare vector rank vs. rerank rank.",
+    note: "Queries scoring below the 0.25 rerank threshold skip LLM generation and explain why there isn't enough evidence.",
   },
   {
-    num: "04",
-    title: "Verify with Human-in-the-Loop (HITL) Overrides",
+    num: "4",
+    title: "Exclude Sources & Re-run (HITL)",
     icon: CheckSquare,
     description:
-      'Uncheck "Include in Context" on any outdated or irrelevant chunk, then click "Re-run Answer with Selected Sources" to regenerate the grounded answer without that source.',
-    note: "Click Restore All anytime to reset exclusions back to the full vector index.",
+      'Uncheck "Include in Context" on any passage you want to omit, then click "Re-run Answer with Selected Sources" to regenerate.',
+    note: "Use Restore All anytime to bring excluded chunks back into context.",
   },
 ];
 
@@ -123,7 +123,7 @@ export function HowToUseModal({ open, onClose }: HowToUseModalProps) {
         </div>
 
         <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-3 text-[11px] text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400">
-          <span>Developed by Gaurav Chaudhary</span>
+          <span>Built by Gaurav Chaudhary</span>
           <button
             type="button"
             onClick={onClose}

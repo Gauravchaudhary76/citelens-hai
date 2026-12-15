@@ -98,16 +98,11 @@ export function IngestPanel({
     <aside className="flex flex-col border-b border-zinc-200 bg-white transition-colors lg:border-r lg:border-b-0 dark:border-zinc-800/90 dark:bg-zinc-950">
       {/* Section Header */}
       <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3 dark:border-zinc-800/80">
-        <div>
-          <span className="block text-[10px] font-semibold tracking-[0.09em] text-zinc-500 uppercase">
-            01 · Ingestion Pipeline
-          </span>
-          <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-            Knowledge Source Input
-          </h2>
-        </div>
+        <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          Add Documents
+        </h2>
         <span className="rounded border border-zinc-200 bg-zinc-100 px-2 py-0.5 font-mono text-[10px] text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-          SHA-256 IDs
+          SHA-256 dedup
         </span>
       </div>
 

@@ -55,14 +55,9 @@ export function QueryPanel({
   return (
     <div className="border-b border-zinc-200 bg-white transition-colors dark:border-zinc-800/90 dark:bg-zinc-950/80">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-5 py-3 dark:border-zinc-800/70">
-        <div>
-          <span className="block text-[10px] font-semibold tracking-[0.09em] text-zinc-500 uppercase">
-            02 · Retrieval & Grounding Console
-          </span>
-          <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-            Ask & Verify Knowledge Base
-          </h2>
-        </div>
+        <h2 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+          Ask & Verify
+        </h2>
 
         <div className="hidden items-center gap-1.5 font-mono text-[10px] text-zinc-500 sm:flex">
           <span className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
@@ -70,7 +65,7 @@ export function QueryPanel({
           </span>
           <span>→</span>
           <span className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-            topK=20 / MMR k=10
+            MMR (k=10)
           </span>
           <span>→</span>
           <span className="rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">

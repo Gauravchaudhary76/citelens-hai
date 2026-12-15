@@ -27,34 +27,34 @@ interface ToastState {
 
 const PIPELINE_STAGES = [
   {
-    step: "01",
-    title: "Recursive Chunk",
+    step: "1",
+    title: "Chunking",
     spec: "900 tok · 15% overlap",
-    detail: "Heading-preserving SHA-256 chunks",
+    detail: "Heading-aware recursive splits with SHA-256 IDs",
   },
   {
-    step: "02",
-    title: "Pinecone Top-20",
-    spec: "1024-dim · cosine",
-    detail: "Cohere embed-v5.0-fast vectors",
+    step: "2",
+    title: "Vector Search",
+    spec: "topK=20 · 1024-dim",
+    detail: "Cohere embed-v5.0-fast on Pinecone cosine",
   },
   {
-    step: "03",
+    step: "3",
     title: "MMR Diversity",
     spec: "λ = 0.7 · k = 10",
-    detail: "Deduplicates near-identical matches",
+    detail: "Filters near-duplicate passages before rerank",
   },
   {
-    step: "04",
-    title: "Cohere Rerank",
+    step: "4",
+    title: "Reranking",
     spec: "topN = 5 · gate ≥ 0.25",
-    detail: "Cross-encoder score + rank shift Δ",
+    detail: "Cohere cross-encoder score & rank shift delta",
   },
   {
-    step: "05",
-    title: "HITL & Grounding",
+    step: "5",
+    title: "Answer & Verify",
     spec: "gpt-oss-120b · T=0.1",
-    detail: "Inline [n] citations + exclusion loop",
+    detail: "Grounded [n] citations + HITL exclusion loop",
   },
 ];
 
@@ -353,11 +353,11 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="animate-fade-slide space-y-5">
-                {/* 5-Stage Architecture Execution Strip */}
+                {/* Pipeline Overview Strip */}
                 <div className="rounded-md border border-zinc-200 bg-white shadow-sm dark:border-zinc-800/90 dark:bg-zinc-950/90">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 px-4 py-2.5 dark:border-zinc-800/80">
-                    <span className="text-[10px] font-semibold tracking-[0.09em] text-zinc-500 uppercase">
-                      Execution Architecture · Explainable RAG Loop
+                    <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                      Retrieval Pipeline
                     </span>
                     <span className="font-mono text-[10px] text-zinc-500">
                       namespace: {stats?.namespace ?? "default"}
@@ -369,18 +369,13 @@ export default function HomePage() {
                         key={stage.step}
                         className="p-3.5 transition hover:bg-zinc-50 dark:hover:bg-zinc-900/40"
                       >
-                        <div className="mb-1 flex items-center justify-between font-mono text-[10px]">
-                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                            {stage.step}
+                        <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                          <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">
+                            {stage.step}.
                           </span>
-                          <span className="text-zinc-400 dark:text-zinc-600">
-                            STAGE
-                          </span>
+                          <span>{stage.title}</span>
                         </div>
-                        <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                          {stage.title}
-                        </div>
-                        <div className="mt-1 font-mono text-[10px] text-zinc-600 dark:text-zinc-400">
+                        <div className="font-mono text-[10px] text-zinc-600 dark:text-zinc-400">
                           {stage.spec}
                         </div>
                         <p className="mt-1.5 text-[11px] leading-snug text-zinc-500">
@@ -391,12 +386,12 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Human-Verified Capabilities & How to Use Walkthrough */}
+                {/* Human Verification & Quick Start */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div className="rounded-md border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800/90 dark:bg-zinc-950/90">
                     <div className="mb-3 flex items-center justify-between">
-                      <span className="text-[10px] font-semibold tracking-[0.09em] text-zinc-500 uppercase">
-                        Human-in-the-Loop Controls
+                      <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                        What You Can Inspect
                       </span>
                       <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400 dark:text-zinc-500" />
                     </div>
@@ -404,25 +399,19 @@ export default function HomePage() {
                       <li className="flex items-start gap-2.5">
                         <Eye className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         <span>
-                          <strong className="text-zinc-900 dark:text-zinc-200">
-                            Interactive Citation Anchors:
-                          </strong>{" "}
-                          Click any inline{" "}
+                          Click any{" "}
                           <code className="font-mono text-emerald-700 dark:text-emerald-300">
                             [1]
                           </code>{" "}
-                          badge to highlight and jump directly to its verified
-                          source chunk.
+                          citation pill in an answer to highlight and scroll to
+                          that exact source chunk.
                         </span>
                       </li>
                       <li className="flex items-start gap-2.5">
                         <GitBranch className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
                         <span>
-                          <strong className="text-zinc-900 dark:text-zinc-200">
-                            Rank-Shift Telemetry:
-                          </strong>{" "}
-                          Inspect how Cohere Rerank promotes or demotes Pinecone
-                          + MMR candidates (
+                          Open <strong className="text-zinc-900 dark:text-zinc-200">Pipeline Trace</strong> to
+                          compare initial vector rank vs. Cohere rerank rank (
                           <code className="font-mono text-zinc-700 dark:text-zinc-300">
                             Vector #7 → Rerank #1
                           </code>
@@ -432,15 +421,11 @@ export default function HomePage() {
                       <li className="flex items-start gap-2.5">
                         <Scale className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
                         <span>
-                          <strong className="text-zinc-900 dark:text-zinc-200">
-                            Graceful Refusal Gate:
-                          </strong>{" "}
-                          Queries scoring below{" "}
+                          Queries with top rerank score below{" "}
                           <code className="font-mono text-zinc-700 dark:text-zinc-300">
                             0.25
                           </code>{" "}
-                          skip LLM generation to prevent fabricated policy
-                          advice.
+                          stop before LLM generation so the app never guesses.
                         </span>
                       </li>
                     </ul>
@@ -449,7 +434,7 @@ export default function HomePage() {
                   <div className="flex flex-col justify-between rounded-md border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800/90 dark:bg-zinc-950/90">
                     <div>
                       <div className="mb-3 flex items-center justify-between">
-                        <span className="text-[10px] font-semibold tracking-[0.09em] text-zinc-500 uppercase">
+                        <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                           How to Use This App
                         </span>
                         <button
@@ -464,7 +449,7 @@ export default function HomePage() {
                       <ol className="space-y-2 text-xs text-zinc-600 dark:text-zinc-400">
                         <li className="flex items-center justify-between border-b border-zinc-200 pb-2 dark:border-zinc-800/70">
                           <span>
-                            1. Load the 6-section HAI Playbook (or upload .pdf/.md)
+                            1. Load the sample playbook or upload a .pdf / .md
                           </span>
                           <button
                             type="button"
@@ -478,7 +463,7 @@ export default function HomePage() {
                         </li>
                         <li className="flex items-center justify-between border-b border-zinc-200 pb-2 dark:border-zinc-800/70">
                           <span>
-                            2. Run factual, synthesis, or refusal prompts above
+                            2. Try a sample query or ask your own question
                           </span>
                           <button
                             type="button"
@@ -494,10 +479,10 @@ export default function HomePage() {
                         </li>
                         <li className="flex items-center justify-between">
                           <span>
-                            3. Uncheck any chunk & re-run grounded synthesis
+                            3. Uncheck any chunk & re-run without that source
                           </span>
                           <span className="font-mono text-[10px] text-zinc-400 dark:text-zinc-600">
-                            HITL Loop
+                            HITL
                           </span>
                         </li>
                       </ol>
@@ -505,16 +490,14 @@ export default function HomePage() {
 
                     <div className="mt-4 flex items-center justify-between rounded border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-[10px] text-zinc-500 dark:border-zinc-800/80 dark:bg-zinc-900/50 dark:text-zinc-400">
                       <span>
-                        Status:{" "}
+                        Index:{" "}
                         {stats && !stats.configured
                           ? "Awaiting .env.local API keys"
                           : stats && stats.vectorCount > 0
-                            ? `${stats.vectorCount} vectors ready in ${stats.namespace}`
-                            : "Ready to ingest"}
+                            ? `${stats.vectorCount} vectors in "${stats.namespace}"`
+                            : "Empty — ready to ingest"}
                       </span>
-                      <span className="text-zinc-400 dark:text-zinc-600">
-                        v2.4
-                      </span>
+                      <span className="text-zinc-500">Pinecone 1024d</span>
                     </div>
                   </div>
                 </div>
@@ -553,8 +536,6 @@ export default function HomePage() {
             >
               How to Use
             </button>
-            <span className="text-zinc-300 dark:text-zinc-700">·</span>
-            <span>Next.js · Pinecone · Cohere v2 · Groq</span>
           </div>
         </div>
       </footer>
