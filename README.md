@@ -9,22 +9,31 @@
 ## Architecture Diagram
 
 ```mermaid
-flowchart LR
-  UI["Client UI (Next.js App Router)"] -->|Paste / .txt / .md / .pdf via pdfjs-dist| IngestAPI["POST /api/ingest & /api/sample"]
-  IngestAPI --> Chunker["Recursive Section Chunker (900 tok, 15% overlap)"]
-  Chunker --> EmbedDoc["Cohere embed-v5.0-fast (search_document, 1024-dim)"]
-  EmbedDoc --> PineconeUpsert["Pinecone Serverless (SHA-256 IDs, batch 50)"]
+flowchart TD
+  UI["Client UI (Next.js App Router)"]
 
-  UI -->|Query + excludedChunkIds| QueryAPI["POST /api/query"]
-  QueryAPI --> EmbedQuery["Cohere embed-v5.0-fast (search_query, 1024-dim)"]
-  EmbedQuery --> PineconeQuery["Pinecone Top-K=20 (Cosine, includeValues)"]
-  PineconeQuery --> MMR["MMR Selector (λ=0.7, k=10)"]
-  MMR --> Rerank["Cohere rerank-v5.0-fast (topN=5 + Rank Shift Δ)"]
-  Rerank --> Gate{"Top Rerank Score >= 0.25?"}
-  Gate -- No --> Refusal["Graceful Refusal Mode (Skip LLM, Show Low-Score Chunks)"]
-  Gate -- Yes --> Groq["Groq openai/gpt-oss-120b (temp=0.1, [n] Citations)"]
-  Groq --> CitedUI["Interactive Cited Answer + Telemetry Bar"]
-  CitedUI -->|HITL Uncheck Source & Re-run| QueryAPI
+  subgraph Ingest["Ingestion Pipeline"]
+    direction LR
+    IngestAPI["POST /api/ingest or /api/sample"] --> Chunker["Recursive Section Chunker (900 tok, 15% overlap)"]
+    Chunker --> EmbedDoc["Cohere embed-v5.0-fast (search_document, 1024-dim)"]
+    EmbedDoc --> PineconeUpsert["Pinecone Serverless (SHA-256 IDs, batch 50)"]
+  end
+
+  subgraph QueryFlow["Retrieval, Reranking & HITL Loop"]
+    direction TB
+    QueryAPI["POST /api/query"] --> EmbedQuery["Cohere embed-v5.0-fast (search_query, 1024-dim)"]
+    EmbedQuery --> PineconeQuery["Pinecone Top-K 20 (Cosine, includeValues)"]
+    PineconeQuery --> MMR["MMR Selector (lambda 0.7, k 10)"]
+    MMR --> Rerank["Cohere rerank-v5.0-fast (topN 5 + Rank Shift)"]
+    Rerank --> Gate{"Top Rerank Score ≥ 0.25?"}
+    Gate -->|"Below 0.25"| Refusal["Graceful Refusal Mode (Skip LLM, Show Low-Score Chunks)"]
+    Gate -->|"0.25 or higher"| Groq["Groq openai/gpt-oss-120b (temp 0.1, Inline Citations)"]
+    Groq --> CitedUI["Interactive Cited Answer & Telemetry Bar"]
+    CitedUI -->|"HITL Uncheck Source & Re-run"| QueryAPI
+  end
+
+  UI -->|"Paste or .txt/.md/.pdf via pdfjs-dist"| IngestAPI
+  UI -->|"Query + excludedChunkIds"| QueryAPI
 ```
 
 ---
